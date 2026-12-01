@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Local workspace data & secrets (API keys in config.json)
+openytanalyzer_data/
+outliertube_data/
+yt_analiz/
+thumbnails/
+config.json
+*.jsonl
+report_*.html
+comparison_report.html
+rapor.html
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

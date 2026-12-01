@@ -1,0 +1,3 @@
+# Core application uses Python 3.10+ standard library only.
+# Pillow is optional but strongly recommended for fast thumbnail resizing before vision inference.
+Pillow>=10.0.0

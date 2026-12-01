@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenYtAnalyzer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@latest/dist/driver.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@latest/dist/driver.js.iife.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>OpenYtAnalyzer</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill" id="providerStatus">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">...</span>
+      </div>
+      <button class="btn btn-icon" id="tourBtn" type="button" title="Tour">?</button>
+      <button class="btn" id="settingsBtn" type="button">
+        <span data-i18n="settings">Settings</span>
+        <span class="key-count" id="keyCountBadge">0/6</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="composer" id="tourComposer">
+    <div class="url-row" id="tourUrlRow">
+      <input id="urlInput" class="input url-input" type="text" autocomplete="off">
+      <button class="btn" id="addUrlBtn" type="button" data-i18n="add_channel">Add Channel</button>
+    </div>
+    <div class="channel-pills" id="channelPills"></div>
+
+    <div class="controls-row">
+      <div class="controls-group">
+        <label class="field" id="tourProviderField">
+          <span data-i18n="provider">Provider</span>
+          <select id="providerSelect" class="select provider-select">
+            <option value="ollama">Ollama (Local)</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="gemini">Gemini API</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="groq">Groq</option>
+            <option value="sambanova">SambaNova Cloud</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-i18n="model">Model</span>
+          <select id="modelSelect" class="select model-select"></select>
+        </label>
+        <input id="customModelInput" class="input custom-model-in" type="text">
+        <button class="btn btn-icon" id="refreshModelsBtn" type="button" title="Refresh vision models">&#8635;</button>
+
+        <button class="think-toggle off" id="thinkToggle" type="button">
+          <span class="think-dot"></span>
+          <span id="thinkLabel">Thinking: Off</span>
+        </button>
+      </div>
+
+      <div class="actions" id="tourActions">
+        <button class="btn btn-ghost" id="regenBtn" type="button" data-i18n="refresh_report">Refresh Reports</button>
+        <button class="btn btn-danger" id="cancelBtn" type="button" style="display:none;" data-i18n="stop">Stop</button>
+        <button class="btn btn-primary" id="startBtn" type="button">
+          <span class="btn-label" id="startBtnLabel">Start Analysis</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="composer-footer">
+      <div class="limits-group">
+        <label class="field"><span data-i18n="recent">Recent</span> <input id="recentInput" class="input num-in" type="number" min="0" max="500" value="100"></label>
+        <label class="field"><span data-i18n="top">Top</span> <input id="topInput" class="input num-in" type="number" min="1" max="100" value="15"></label>
+        <label class="field"><span data-i18n="bottom">Bottom</span> <input id="bottomInput" class="input num-in" type="number" min="0" max="100" value="15"></label>
+      </div>
+
+      <div class="report-modes" id="reportModesBox">
+        <label class="check-pill">
+          <input type="checkbox" id="chkIndividual" checked>
+          <span data-i18n="mode_individual">Individual channel reports</span>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="chkComparison" checked>
+          <span data-i18n="mode_comparison">Cross-channel comparison</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="progress-card hidden" id="progressCard">
+    <div class="progress-head">
+      <div class="progress-title">
+        <span class="spinner" id="progressSpinner"></span>
+        <span id="progressMsg">...</span>
+      </div>
+      <span id="progressCount" class="num" style="color:var(--text-secondary);font-size:12.5px;"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="error-banner hidden" id="errorBanner"></div>
+    <div class="live-preview" id="livePreview" style="display:none;">
+      <img id="liveThumb" src="" alt="">
+      <div class="live-meta"><div class="t" id="liveTitle"></div><div class="s" id="liveSub"></div></div>
+    </div>
+    <div class="log-box" id="logBox"></div>
+  </section>
+
+  <nav class="nav-bar" id="mainNav" aria-label="Workspace navigation">
+    <div class="nav-links" id="navLinks">
+      <button class="nav-link active" data-tab="playbook" type="button" data-i18n="tab_playbook">Playbook</button>
+      <button class="nav-link" data-tab="stats" type="button" data-i18n="tab_stats">Statistics</button>
+      <button class="nav-link" data-tab="studio" type="button" data-i18n="tab_studio">Studio Analytics</button>
+      <button class="nav-link" data-tab="prepublish" type="button" data-i18n="tab_prepublish">Pre-Publish Lab</button>
+      <button class="nav-link" data-tab="gallery" type="button" data-i18n="tab_gallery">Gallery</button>
+    </div>
+    <div class="nav-indicator" id="navIndicator"></div>
+  </nav>
+
+  <div class="scope-bar hidden" id="scopeBar">
+    <div class="scope-pills" id="scopePills"></div>
+    <div class="scope-actions" id="scopeActions"></div>
+  </div>
+
+  <main>
+    <div class="kpi-strip" id="kpiStrip" style="display:none;"></div>
+    <div class="tab-panel active" id="panel-playbook"></div>
+    <div class="tab-panel" id="panel-stats"></div>
+    <div class="tab-panel" id="panel-studio"></div>
+    <div class="tab-panel" id="panel-prepublish"></div>
+    <div class="tab-panel" id="panel-gallery"></div>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="settingsModal">
+  <div class="modal modal-sm" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-top">
+        <h3 data-i18n="settings_title">Settings</h3>
+        <div class="tabs-shell" id="settingsTabsShell">
+          <div class="tabs-row" id="settingsTabsBase">
+            <button class="tab-btn" data-stab="general" type="button" data-i18n="tab_general">General</button>
+            <button class="tab-btn" data-stab="api" type="button" data-i18n="tab_api">API</button>
+          </div>
+          <div class="tabs-overlay" id="settingsTabsOverlay" aria-hidden="true">
+            <button class="tab-btn" tabindex="-1" type="button" data-i18n="tab_general">General</button>
+            <button class="tab-btn" tabindex="-1" type="button" data-i18n="tab_api">API</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane active" id="spane-general">
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="st-title" data-i18n="lang_label">Interface Language</div>
+            <div class="st-desc" data-i18n="lang_desc">Updates UI, metrics glossary, AI prompts, and HTML reports.</div>
+          </div>
+          <select id="langSelect" class="select" style="min-width:140px;">
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="st-title" data-i18n="default_think_label">Thinking Mode</div>
+            <div class="st-desc" data-i18n="default_think_desc">Keep off for faster batch analysis and reliable JSON output.</div>
+          </div>
+          <select id="settingsThinkSelect" class="select" style="min-width:140px;">
+            <option value="off" data-i18n="off">Off</option>
+            <option value="on" data-i18n="on">On</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="st-title" data-i18n="tour_setting_title">Onboarding Tour</div>
+            <div class="st-desc" data-i18n="tour_setting_desc">Replay the step-by-step interactive walkthrough.</div>
+          </div>
+          <button class="btn" id="replayTourBtn" type="button" data-i18n="replay_tour">Start Tour</button>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="spane-api">
+        <p class="api-hint" data-i18n="api_hint">Keys are stored locally in config.json (chmod 600). Only vision-capable providers are listed.</p>
+        <div id="apiRows"></div>
+        <div class="api-row">
+          <div class="api-name"><span class="dot online"></span> Ollama URL</div>
+          <input id="ollamaUrlInput" class="input" type="text" placeholder="http://localhost:11434">
+          <span></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" id="cancelSettingsBtn" type="button" data-i18n="cancel">Cancel</button>
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button" data-i18n="save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="detailModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <img class="modal-img" id="modalImg" src="" alt="">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+</body>
+</html>
